@@ -1,0 +1,36 @@
+
+name: Deploy Website
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Files
+        run: |
+          echo "Checking project files..."
+          ls -la
+
+      - name: Deploy Website to Nginx
+        run: |
+          sudo rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            ./ /var/www/html/
+
+      - name: Restart Nginx
+        run: |
+          sudo systemctl restart nginx
+
+      - name: Verify Nginx
+        run: |
+          sudo systemctl is-active nginx
+          echo "Deployment completed successfully!"
